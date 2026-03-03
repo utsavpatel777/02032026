@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+<script src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
+</head>
+<body>
+<div id="chart" style="width:100%; height:500px;"></div>
+
+<script>
+const chart = LightweightCharts.createChart(document.getElementById('chart'), {
+    width: window.innerWidth,
+    height: 500,
+    layout: { backgroundColor: '#000', textColor: '#DDD' }
+});
+
+const candleSeries = chart.addCandlestickSeries();
+
+const symbol = "BTCUSDT";
+
+// 🔹 Load historical data
+fetch(`http://127.0.0.1:8000/history/${symbol}`)
+    .then(res => res.json())
+    .then(data => {
+        candleSeries.setData(data);
+    });
+
+// 🔹 Connect WebSocket
+const socket = new WebSocket(`ws://127.0.0.1:8000/ws/${symbol}`);
+
+socket.onmessage = (event) => {
+    const candle = JSON.parse(event.data);
+    candleSeries.update(candle);
+};
+</script>
+</body>
+</html>
